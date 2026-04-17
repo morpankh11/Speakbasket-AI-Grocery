@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing - Speak Basket</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(-45deg, #f9ffb3, #a8ff78, #78ffd6, #d4fc79);
+        }
+
+        .section {
+            background: rgba(255,255,255,0.92);
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 18px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 30px;
+            color: #1b5e20;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .row {
+            margin-bottom: 12px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #bbb;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            background: #E3EF26;
+            color: black;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 0 10px #E3EF26;
+        }
+
+        .product {
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="section">
+    <div class="title">Billing & Payment</div>
+
+    <h3>Order Summary</h3>
+    {% for item in cart %}
+    <div class="product">
+        {{ item.name }} × {{ item.quantity }} = ₹{{ item.price * item.quantity }}
+    </div>
+    {% endfor %}
+
+    <p><b>Total Quantity:</b> {{ total_quantity }}</p>
+    <p><b>Total Price:</b> ₹{{ total_price }}</p>
+</div>
+
+<div class="section">
+    <form method="POST" action="/place_order">
+        <div class="row">
+            <input type="text" name="customer_name" placeholder="Customer Name" required>
+        </div>
+
+        <div class="row">
+            <input type="text" name="phone" placeholder="Phone Number" required>
+        </div>
+
+        <div class="row">
+            <textarea name="address" placeholder="Delivery Address" required></textarea>
+        </div>
+
+        <div class="row">
+            <select name="payment_method" id="payment_method" onchange="togglePaymentFields()" required>
+                <option value="">Select Payment Method</option>
+                <option value="Cash">Cash on Delivery</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Credit / Debit Card</option>
+            </select>
+        </div>
+
+        <div class="row hidden" id="upi_box">
+            <input type="text" name="upi_id" placeholder="Enter UPI ID">
+        </div>
+
+        <div id="card_box" class="hidden">
+            <div class="row">
+                <input type="text" name="card_name" placeholder="Cardholder Name">
+            </div>
+            <div class="row">
+                <input type="text" name="card_number" placeholder="Card Number">
+            </div>
+            <div class="row">
+                <input type="text" name="expiry_date" placeholder="Expiry Date (MM/YY)">
+            </div>
+            <div class="row">
+                <input type="password" name="cvv" placeholder="CVV">
+            </div>
+        </div>
+
+        <button type="submit" class="btn">Pay / Place Order</button>
+        <a href="/cart" class="btn">Back to Cart</a>
+    </form>
+</div>
+
+<script>
+function togglePaymentFields() {
+    const method = document.getElementById("payment_method").value;
+    const upiBox = document.getElementById("upi_box");
+    const cardBox = document.getElementById("card_box");
+
+    upiBox.classList.add("hidden");
+    cardBox.classList.add("hidden");
+
+    if (method === "UPI") {
+        upiBox.classList.remove("hidden");
+    } else if (method === "Card") {
+        cardBox.classList.remove("hidden");
+    }
+}
+</script>
+
+</body>
+</html>

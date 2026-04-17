@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile - Speak Basket</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(-45deg, #f9ffb3, #a8ff78, #78ffd6, #d4fc79);
+            background-size: 400% 400%;
+            animation: gradientMove 8s ease infinite;
+            margin: 0;
+            padding: 20px;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .box {
+            max-width: 760px;
+            margin: 20px auto;
+            background: rgba(255,255,255,0.94);
+            padding: 24px;
+            border-radius: 18px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+
+        .title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #1b5e20;
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #2e7d32;
+            display: block;
+            margin-top: 10px;
+            margin-bottom: 6px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            min-height: 90px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .glow-btn {
+            background: #E3EF26;
+            color: black;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 0 10px #E3EF26, 0 0 20px #E3EF26;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <div class="title">
+        <i class="fas fa-user"></i>
+        <span>Profile Setup</span>
+    </div>
+
+    <form method="POST" action="/profile">
+        <label>Full Name</label>
+        <input type="text" name="name" value="{{ profile.name if profile else '' }}" required>
+
+        <label>Phone Number</label>
+        <input type="text" name="phone" value="{{ profile.phone if profile else '' }}" required>
+
+        <label>Email</label>
+        <input type="email" name="email" value="{{ profile.email if profile else '' }}">
+
+        <label>Address</label>
+        <textarea name="address">{{ profile.address if profile else '' }}</textarea>
+
+        <label>Location / City</label>
+        <input type="text" name="city" value="{{ profile.city if profile else '' }}" required>
+
+        <label>Pincode</label>
+        <input type="text" name="pincode" value="{{ profile.pincode if profile else '' }}" required>
+
+        <label>Gender</label>
+        <select name="gender">
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Preferred Mood Category</label>
+        <select name="mood">
+            <option value="stress">Stress</option>
+            <option value="happy">Happy</option>
+            <option value="comfort">Comfort</option>
+        </select>
+
+        <label>Preferred Seasonal Category</label>
+        <select name="season">
+            <option value="summer">Summer</option>
+            <option value="winter">Winter</option>
+            <option value="monsoon">Monsoon</option>
+        </select>
+
+        <label>Delivery Notes</label>
+        <textarea name="notes">{{ profile.notes if profile else '' }}</textarea>
+
+        <div class="btn-row">
+            <button type="submit" class="glow-btn">Save Profile</button>
+            <a href="/" class="glow-btn">Back to Home</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

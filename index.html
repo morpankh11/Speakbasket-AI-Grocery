@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speak Basket</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(-45deg, #f9ffb3, #a8ff78, #78ffd6, #d4fc79);
+            background-size: 400% 400%;
+            animation: gradientMove 8s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(-45deg, #f9ffb3, #a8ff78, #78ffd6, #d4fc79);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9999;
+        }
+
+        .splash-title {
+            font-size: 48px;
+            font-weight: bold;
+            color: #1b5e20;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-shadow: 0 0 10px #E3EF26, 0 0 25px #E3EF26;
+        }
+
+        .basket-icon {
+            font-size: 42px;
+            color: #2e7d32;
+            animation: bounce 1.2s infinite;
+            text-shadow: 0 0 10px #E3EF26;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .splash-subtitle {
+            margin-top: 10px;
+            font-size: 20px;
+            color: #2e7d32;
+        }
+
+        .main-content {
+            opacity: 0;
+            display: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .brand-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #1b5e20;
+            font-size: 34px;
+            font-weight: bold;
+        }
+
+        .brand-title i {
+            color: #2e7d32;
+            font-size: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .icon-btn, .glow-btn {
+            background: #E3EF26;
+            color: black;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 0 10px #E3EF26, 0 0 20px #E3EF26;
+            transition: 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 46px;
+            height: 46px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 20px;
+        }
+
+        .icon-btn:hover, .glow-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 18px #E3EF26, 0 0 34px #E3EF26;
+        }
+
+        .section {
+            background: rgba(255,255,255,0.92);
+            padding: 18px;
+            margin-bottom: 20px;
+            border-radius: 18px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+
+        .search-title {
+            font-size: 26px;
+            color: #1b5e20;
+            margin: 0 0 10px 0;
+        }
+
+        .search-sub {
+            color: #365b2c;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .search-row input {
+            flex: 1;
+            min-width: 220px;
+            padding: 13px;
+            border-radius: 14px;
+            border: 1px solid #bbb;
+            font-size: 15px;
+        }
+
+        .lang-select {
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid #bbb;
+            font-size: 14px;
+            min-width: 110px;
+        }
+
+        .voice-note {
+            color: #4d5f46;
+            font-size: 14px;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .categories {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .cat-box {
+            width: 120px;
+            text-align: center;
+            background: #fff;
+            border-radius: 18px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .cat-box img {
+            width: 58px;
+            height: 58px;
+            object-fit: cover;
+            border-radius: 14px;
+        }
+
+        .cat-box p {
+            margin: 10px 0 0 0;
+            font-weight: 600;
+            color: #32463a;
+        }
+
+        .section-title {
+            font-size: 28px;
+            color: #1b5e20;
+            margin: 0 0 14px 0;
+        }
+
+        .products {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 14px;
+        }
+
+        .card {
+            width: 220px;
+            background: #eef7d8;
+            border-radius: 16px;
+            padding: 12px;
+            position: relative;
+        }
+
+        .card img {
+            width: 100%;
+            height: 150px;
+            border-radius: 14px;
+            object-fit: cover;
+        }
+
+        .price-line {
+            margin-top: 12px;
+        }
+
+        .new-price {
+            font-weight: bold;
+            color: #1d8a39;
+            font-size: 20px;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #68727d;
+            margin-left: 8px;
+        }
+
+        .prod-name {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2b24;
+        }
+
+        .small {
+            color: #5d6772;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .qty-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .qty-btn {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 10px;
+            background: #E3EF26;
+            font-weight: bold;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 0 8px #E3EF26;
+        }
+
+        .qty-value {
+            min-width: 24px;
+            text-align: center;
+            font-weight: bold;
+            color: #1b5e20;
+        }
+
+        .profile-preview {
+            margin-top: 12px;
+        }
+
+        @media (max-width: 700px) {
+            .brand-bar {
+                flex-direction: column;
+                gap: 14px;
+                align-items: flex-start;
+            }
+
+            .topbar {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="splash-screen" id="splash">
+    <div class="splash-title">
+        <i class="fas fa-basket-shopping basket-icon"></i>
+        <span>Speak Basket</span>
+    </div>
+    <div class="splash-subtitle">Precision recommendations. Powered by your voice.</div>
+</div>
+
+<div class="main-content" id="mainContent">
+
+    <div class="brand-bar">
+        <div class="brand-title">
+            <i class="fas fa-basket-shopping"></i>
+            <span>Speak Basket</span>
+        </div>
+
+        <div class="topbar">
+            <a href="/mood" class="glow-btn">Mood</a>
+            <a href="/seasonal" class="glow-btn">Seasonal</a>
+
+            <a href="/dashboard" class="icon-btn" title="Dashboard">
+                <i class="fas fa-chart-column"></i>
+            </a>
+            <a href="/profile" class="icon-btn" title="Profile">
+                <i class="fas fa-user"></i>
+            </a>
+            <a href="/cart" class="icon-btn" title="Cart">
+                <i class="fas fa-shopping-cart"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="search-title">Precision recommendations. Powered by your voice.</h2>
+        <p class="search-sub">Search products, browse categories, and shop smarter.</p>
+
+        <form method="GET" action="/" id="searchForm">
+            <div class="search-row">
+                <input type="text" id="searchBox" name="search" placeholder="Search products..." value="{{ search_query if search_query else '' }}">
+
+                <select id="voiceLang" class="lang-select">
+                    <option value="en-IN">English</option>
+                    <option value="hi-IN">Hindi</option>
+                    <option value="mr-IN">Marathi</option>
+                </select>
+
+                <button type="button" class="glow-btn" id="voiceBtn" onclick="startVoiceSearch()">🎤 Voice</button>
+                <button type="submit" class="glow-btn">Search</button>
+            </div>
+        </form>
+
+        <div class="voice-note" id="voiceStatus">Tap the mic and speak your product name.</div>
+
+        <div class="categories">
+            <a href="/category/veggies" class="cat-box">
+                <img src="{{ url_for('static', filename='images/Veggies.jpeg') }}" alt="Veggies">
+                <p>Veggies</p>
+            </a>
+
+            <a href="/category/fruits" class="cat-box">
+                <img src="{{ url_for('static', filename='images/Fruits.jpeg') }}" alt="Fruits">
+                <p>Fruits</p>
+            </a>
+
+            <a href="/category/new_launches" class="cat-box">
+                <img src="{{ url_for('static', filename='images/new_launches.jpeg') }}" alt="New Launches">
+                <p>New Launches</p>
+            </a>
+        </div>
+
+        {% if profile %}
+        <div class="profile-preview">
+            <b>{{ profile.name }}</b> — {{ profile.city }}
+        </div>
+        {% endif %}
+    </div>
+
+    {% if searched_products %}
+    <div class="section">
+        <h2 class="section-title">Search Results</h2>
+        <div class="products">
+            {% for p in searched_products %}
+            <div class="card">
+                <img src="{{ url_for('static', filename='images/' + p.image) }}" alt="{{ p.name }}">
+                <div class="price-line">
+                    <span class="new-price">₹{{ p.price }}</span>
+                    <span class="old-price">₹{{ p.old_price }}</span>
+                </div>
+                <div class="prod-name">{{ p.name }}</div>
+                <div class="small">{{ p.qty }}</div>
+                <div class="small">Future Price: ₹{{ p.future_price }}</div>
+                <div class="small">Expiry: {{ p.expiry }}</div>
+                <a href="/add/home/{{ p.name }}" class="glow-btn" style="margin-top:10px;">Add</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="section">
+        <h2 class="section-title">{{ category_title }}</h2>
+
+        <div class="products">
+            {% if active_category == 'home' %}
+                {% for p in home_products %}
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/' + p.image) }}" alt="{{ p.name }}">
+                    <div class="price-line">
+                        <span class="new-price">₹{{ p.price }}</span>
+                        <span class="old-price">₹{{ p.old_price }}</span>
+                    </div>
+                    <div class="prod-name">{{ p.name }}</div>
+                    <div class="small">{{ p.qty }}</div>
+                    <div class="small">Future Price: ₹{{ p.future_price }}</div>
+                    <div class="small">Expiry: {{ p.expiry }}</div>
+
+                    <div class="qty-row">
+                        <a href="/decrease/{{ p.name }}"><button class="qty-btn" type="button">-</button></a>
+                        <div class="qty-value">
+                            {% if p.name in cart_items %}
+                                {{ cart_items[p.name]["quantity"] }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </div>
+                        <a href="/add/home/{{ p.name }}"><button class="qty-btn" type="button">+</button></a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                {% for p in category_products %}
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/' + p.image) }}" alt="{{ p.name }}">
+                    <div class="price-line">
+                        <span class="new-price">₹{{ p.price }}</span>
+                        <span class="old-price">₹{{ p.old_price }}</span>
+                    </div>
+                    <div class="prod-name">{{ p.name }}</div>
+                    <div class="small">{{ p.qty }}</div>
+                    <div class="small">Future Price: ₹{{ p.future_price }}</div>
+                    <div class="small">Expiry: {{ p.expiry }}</div>
+
+                    <div class="qty-row">
+                        <a href="/decrease/{{ p.name }}"><button class="qty-btn" type="button">-</button></a>
+                        <div class="qty-value">
+                            {% if p.name in cart_items %}
+                                {{ cart_items[p.name]["quantity"] }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </div>
+                        <a href="/add/{{ active_category }}/{{ p.name }}"><button class="qty-btn" type="button">+</button></a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<script>
+    window.addEventListener("load", function () {
+        const splash = document.getElementById("splash");
+        const main = document.getElementById("mainContent");
+
+        if (splash && main) {
+            setTimeout(function () {
+                splash.style.display = "none";
+                main.style.display = "block";
+                setTimeout(function () {
+                    main.style.opacity = "1";
+                }, 50);
+            }, 800);
+        }
+    });
+
+    let recognition = null;
+    let isListening = false;
+
+    function startVoiceSearch() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const status = document.getElementById("voiceStatus");
+        const voiceBtn = document.getElementById("voiceBtn");
+        const searchBox = document.getElementById("searchBox");
+        const form = document.getElementById("searchForm");
+        const lang = document.getElementById("voiceLang").value;
+
+        if (!SpeechRecognition) {
+            alert("Voice search works best in Google Chrome.");
+            if (status) status.innerText = "Voice search works best in Google Chrome.";
+            return;
+        }
+
+        if (isListening && recognition) {
+            recognition.stop();
+            return;
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.lang = lang;
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = function () {
+            isListening = true;
+            if (voiceBtn) voiceBtn.innerText = "🎙 Listening...";
+            if (status) status.innerText = "Listening... speak now.";
+        };
+
+        recognition.onresult = function (event) {
+            let text = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                text += event.results[i][0].transcript + " ";
+            }
+            searchBox.value = text.trim();
+        };
+
+        recognition.onerror = function (event) {
+            isListening = false;
+            if (voiceBtn) voiceBtn.innerText = "🎤 Voice";
+
+            if (event.error === "not-allowed") {
+                if (status) status.innerText = "Microphone permission denied.";
+                alert("Microphone permission denied. Allow microphone access in Chrome.");
+            } else if (event.error === "no-speech") {
+                if (status) status.innerText = "No speech detected. Try again.";
+            } else if (event.error === "audio-capture") {
+                if (status) status.innerText = "No microphone detected.";
+            } else if (event.error === "network") {
+                if (status) status.innerText = "Network issue during voice recognition.";
+            } else {
+                if (status) status.innerText = "Voice error: " + event.error;
+            }
+        };
+
+        recognition.onend = function () {
+            isListening = false;
+            if (voiceBtn) voiceBtn.innerText = "🎤 Voice";
+
+            if (searchBox.value.trim() !== "") {
+                if (status) status.innerText = "Searching for: " + searchBox.value;
+                form.submit();
+            } else {
+                if (status) status.innerText = "No input detected. Try again.";
+            }
+        };
+
+        recognition.start();
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seasonal - Speak Basket</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(-45deg, #f9ffb3, #a8ff78, #78ffd6, #d4fc79);
+            background-size: 400% 400%;
+            animation: gradientMove 8s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #1b5e20;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .btn, .season-btn {
+            background: #E3EF26;
+            color: black;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 0 10px #E3EF26, 0 0 20px #E3EF26;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .section {
+            background: rgba(255,255,255,0.92);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 18px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+
+        .question {
+            font-size: 28px;
+            color: #1b5e20;
+            margin: 0 0 10px 0;
+        }
+
+        .subtext {
+            color: #365b2c;
+            margin-bottom: 15px;
+        }
+
+        .season-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .season-heading {
+            font-size: 26px;
+            color: #1b5e20;
+            margin-bottom: 8px;
+        }
+
+        .caption {
+            font-size: 18px;
+            color: #365b2c;
+            margin-bottom: 18px;
+            font-weight: bold;
+        }
+
+        .products {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 14px;
+        }
+
+        .card {
+            width: 220px;
+            background: #eef7d8;
+            border-radius: 16px;
+            padding: 12px;
+        }
+
+        .card img {
+            width: 100%;
+            height: 150px;
+            border-radius: 14px;
+            object-fit: cover;
+        }
+
+        .price-line {
+            margin-top: 12px;
+        }
+
+        .new-price {
+            font-weight: bold;
+            color: #1d8a39;
+            font-size: 20px;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #68727d;
+            margin-left: 8px;
+        }
+
+        .prod-name {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2b24;
+        }
+
+        .small {
+            color: #5d6772;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .season-section {
+            display: none;
+        }
+
+        .season-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="topbar">
+        <div class="brand-title">
+            <i class="fas fa-seedling"></i>
+            <span>Speak Basket Seasonal</span>
+        </div>
+        <a href="/" class="btn"><i class="fas fa-house"></i> Home</a>
+    </div>
+
+    <div class="section">
+        <h2 class="question">Taste what this season brings 🍓</h2>
+        <div class="subtext">Choose a season and get matching products.</div>
+
+        <div class="season-buttons">
+            <button class="season-btn" onclick="showSeason('summer')">Summer</button>
+            <button class="season-btn" onclick="showSeason('rainy')">Rainy</button>
+            <button class="season-btn" onclick="showSeason('winter')">Winter</button>
+        </div>
+    </div>
+
+    <div class="section season-section" id="summer-section">
+        <div class="season-heading">Summer Products</div>
+        <div class="caption">Summer says mango 🥭… we agree!</div>
+        <div class="products">
+            {% for p in seasonal_products["summer"] %}
+            <div class="card">
+                <img src="{{ url_for('static', filename='images/' + p.image) }}" alt="{{ p.name }}">
+                <div class="price-line">
+                    <span class="new-price">₹{{ p.price }}</span>
+                    <span class="old-price">₹{{ p.old_price }}</span>
+                </div>
+                <div class="prod-name">{{ p.name }}</div>
+                <div class="small">{{ p.qty }}</div>
+                <div class="small">Future Price: ₹{{ p.future_price }}</div>
+                <div class="small">Expiry: {{ p.expiry }}</div>
+                <a href="/add/seasonal_summer/{{ p.name }}" class="btn" style="margin-top:10px;">Add</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="section season-section" id="rainy-section">
+        <div class="season-heading">Rainy Products</div>
+        <div class="caption">Rainy mood? We’ve got your snacks ☔</div>
+        <div class="products">
+            {% for p in seasonal_products["rainy"] %}
+            <div class="card">
+                <img src="{{ url_for('static', filename='images/' + p.image) }}" alt="{{ p.name }}">
+                <div class="price-line">
+                    <span class="new-price">₹{{ p.price }}</span>
+                    <span class="old-price">₹{{ p.old_price }}</span>
+                </div>
+                <div class="prod-name">{{ p.name }}</div>
+                <div class="small">{{ p.qty }}</div>
+                <div class="small">Future Price: ₹{{ p.future_price }}</div>
+                <div class="small">Expiry: {{ p.expiry }}</div>
+                <a href="/add/seasonal_rainy/{{ p.name }}" class="btn" style="margin-top:10px;">Add</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="section season-section" id="winter-section">
+        <div class="season-heading">Winter Products</div>
+        <div class="caption">Winter cravings? Say less ❄️</div>
+        <div class="products">
+            {% for p in seasonal_products["winter"] %}
+            <div class="card">
+                <img src="{{ url_for('static', filename='images/' + p.image) }}" alt="{{ p.name }}">
+                <div class="price-line">
+                    <span class="new-price">₹{{ p.price }}</span>
+                    <span class="old-price">₹{{ p.old_price }}</span>
+                </div>
+                <div class="prod-name">{{ p.name }}</div>
+                <div class="small">{{ p.qty }}</div>
+                <div class="small">Future Price: ₹{{ p.future_price }}</div>
+                <div class="small">Expiry: {{ p.expiry }}</div>
+                <a href="/add/seasonal_winter/{{ p.name }}" class="btn" style="margin-top:10px;">Add</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        function showSeason(seasonName) {
+            const sections = document.querySelectorAll('.season-section');
+            sections.forEach(section => section.classList.remove('active'));
+
+            const selectedSection = document.getElementById(seasonName + '-section');
+            if (selectedSection) {
+                selectedSection.classList.add('active');
+                selectedSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+
+</body>
+</html>

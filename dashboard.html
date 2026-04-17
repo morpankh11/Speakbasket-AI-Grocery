@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SpeakBasket Dashboard Prototype</title>
+<style>
+:root {
+  --green-900:#1F3D1F;
+  --green-700:#2E7D32;
+  --green-500:#66BB6A;
+  --green-300:#A5D66F;
+  --yellow-500:#FBC02D;
+  --yellow-200:#FFF3C4;
+  --bg:#F7FBF2;
+  --card:#ffffff;
+  --muted:#6D7F6D;
+  --shadow:0 10px 30px rgba(46,125,50,0.08);
+  --radius:18px;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:linear-gradient(180deg,#FBFDF8 0%, var(--bg) 100%); color:var(--green-900);
+  font-family:Segoe UI, Inter, Arial, sans-serif;
+}
+.header {
+  padding:26px 28px 14px; position:sticky; top:0; z-index:20;
+  background:rgba(247,251,242,0.92); backdrop-filter: blur(12px);
+  border-bottom:1px solid rgba(46,125,50,0.08);
+}
+.brand {
+  display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
+}
+.title h1 { margin:0; font-size:30px; line-height:1.1; color:var(--green-700); }
+.title p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+.theme-badge {
+  padding:10px 14px; border-radius:999px; background:linear-gradient(90deg,var(--yellow-200),#fff);
+  font-weight:600; color:#6A6A00; border:1px solid rgba(251,192,45,0.35);
+}
+.tabs { display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+.tab-btn {
+  border:none; padding:10px 14px; border-radius:999px; cursor:pointer; font-weight:600;
+  background:#fff; color:var(--green-700); box-shadow:var(--shadow); transition:all .2s ease;
+}
+.tab-btn.active { background:linear-gradient(90deg,var(--green-700),var(--green-500)); color:#fff; }
+.filters {
+  margin:18px 28px 0; display:grid; grid-template-columns:repeat(3,1fr); gap:16px;
+}
+.filter-card {
+  background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px 16px 12px;
+}
+.filter-card h3 {
+  margin:0 0 10px; font-size:14px; color:var(--green-700);
+}
+.check-grid {
+  display:flex; flex-wrap:wrap; gap:8px;
+}
+.check-chip {
+  display:inline-flex; align-items:center; gap:6px; padding:7px 10px; border-radius:999px;
+  background:#F8FBF6; border:1px solid #DFECD8; color:var(--green-900); font-size:13px;
+}
+.check-chip input { accent-color: var(--green-700); }
+.content { padding:22px 28px 34px; }
+.page { display:none; }
+.page.active { display:block; }
+.kpi-grid {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:18px;
+}
+.kpi {
+  background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px 20px;
+  position:relative; overflow:hidden; min-height:110px;
+}
+.kpi:before {
+  content:""; position:absolute; inset:auto -30px -30px auto; width:110px; height:110px;
+  background:radial-gradient(circle,#FFF5C7 0%, rgba(255,245,199,0.2) 60%, transparent 70%);
+}
+.kpi .label { color:var(--muted); font-size:13px; margin-bottom:8px; }
+.kpi .value { font-size:31px; font-weight:800; color:var(--green-700); }
+.kpi .sub { font-size:12px; color:#7E8C7B; margin-top:6px; }
+.two-col { display:grid; grid-template-columns:1.35fr 1fr; gap:18px; }
+.card {
+  background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px;
+}
+.card h3 { margin:0 0 12px; font-size:16px; color:var(--green-900); }
+.caption {
+  margin-top:16px; padding:14px 16px; border-radius:16px; background:linear-gradient(90deg,#FDF8D9,#F4FBEF);
+  color:#6A6A00; font-weight:700; border:1px solid rgba(251,192,45,0.25);
+}
+.chart-wrap { min-height:330px; }
+.hbar .row { display:grid; grid-template-columns:160px 1fr 58px; gap:10px; align-items:center; margin:10px 0; }
+.hbar .name { font-size:13px; color:var(--green-900); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hbar .track { background:#F0F6EB; border-radius:999px; height:14px; position:relative; overflow:hidden; }
+.hbar .bar { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--green-500), var(--yellow-500)); }
+.hbar .val { font-size:12px; color:var(--muted); text-align:right; }
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
+.legend .item { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--green-900); }
+.legend .swatch { width:12px; height:12px; border-radius:4px; }
+.donut-flex { display:grid; grid-template-columns:230px 1fr; gap:8px; align-items:center; }
+.donut {
+  width:210px; height:210px; border-radius:50%; margin:0 auto; position:relative;
+}
+.donut:after {
+  content:""; position:absolute; inset:30px; background:#fff; border-radius:50%;
+  box-shadow:inset 0 0 0 1px rgba(46,125,50,0.04);
+}
+.donut-center {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; z-index:1;
+  font-size:13px; color:var(--muted); text-align:center; pointer-events:none;
+}
+.donut-center b { font-size:26px; color:var(--green-700); }
+.line-svg, .pie-svg { width:100%; height:310px; }
+.stat-card-row {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:18px;
+}
+.insight-card {
+  background:linear-gradient(180deg,#ffffff 0%, #FAFDF8 100%); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:16px 18px; min-height:96px;
+}
+.insight-card .small { font-size:13px; color:var(--muted); }
+.insight-card .big { margin-top:8px; font-size:24px; font-weight:800; color:var(--green-700); }
+.table-wrap { overflow:auto; border:1px solid #E4EDE1; border-radius:14px; }
+table {
+  width:100%; border-collapse:collapse; font-size:13px; background:#fff;
+}
+th, td { padding:11px 12px; border-bottom:1px solid #EEF3EA; text-align:left; }
+th { background:#F5FAF0; color:var(--green-700); position:sticky; top:0; }
+tr:hover td { background:#FBFDF8; }
+.matrix {
+  display:grid; gap:2px; background:#E8F0E3; border-radius:14px; overflow:hidden;
+  grid-template-columns:160px repeat(4,1fr);
+}
+.matrix .cell {
+  padding:12px 10px; background:#fff; min-height:48px; display:flex; align-items:center; justify-content:center;
+  text-align:center; font-size:13px;
+}
+.matrix .head {
+  background:#FFF5D1; font-weight:700; color:var(--green-900);
+}
+.matrix .rowhead {
+  justify-content:flex-start; background:#F3FAEE; font-weight:700; color:var(--green-900);
+}
+.empty {
+  padding:30px; text-align:center; color:var(--muted);
+}
+.footer-note {
+  margin-top:12px; color:var(--muted); font-size:12px;
+}
+@media (max-width:1100px) {
+  .kpi-grid, .stat-card-row { grid-template-columns:repeat(2,1fr); }
+  .two-col, .donut-flex, .filters { grid-template-columns:1fr; }
+}
+@media (max-width:700px) {
+  .content, .header { padding-left:16px; padding-right:16px; }
+  .filters { margin-left:16px; margin-right:16px; }
+  .kpi-grid, .stat-card-row { grid-template-columns:1fr; }
+  .hbar .row { grid-template-columns:110px 1fr 44px; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="brand">
+    <div class="title">
+      <h1>SpeakBasket Dashboard</h1>
+      <p>AI-driven grocery recommendations shaped by mood and seasonal shopping patterns</p>
+    </div>
+</div>
+  <div class="tabs">
+    <button class="tab-btn active" data-page="overview">1. Main Overview</button>
+    <button class="tab-btn" data-page="seasonal">2. Seasonal Analysis</button>
+    <button class="tab-btn" data-page="mood">3. Mood Analysis</button>
+    <button class="tab-btn" data-page="demand">4. Product Demand</button>
+    <button class="tab-btn" data-page="insights">5. Smart Insights</button>
+  </div>
+</div>
+
+<div class="filters" id="filters"></div>
+
+<div class="content">
+  <section class="page active" id="overview">
+    <div class="kpi-grid" id="overview-kpis"></div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Product vs Total Spending</h3>
+        <div class="chart-wrap hbar" id="overview-product-spend"></div>
+      </div>
+      <div class="card">
+        <h3>Category Distribution</h3>
+        <div id="overview-category-donut"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="seasonal">
+    <div class="stat-card-row">
+      <div class="insight-card">
+        <div class="small">Most active season</div>
+        <div class="big" id="season-active"></div>
+      </div>
+      <div class="insight-card">
+        <div class="small">Seasonal total spending</div>
+        <div class="big" id="season-total"></div>
+      </div>
+      <div class="insight-card">
+        <div class="small">Products visible</div>
+        <div class="big" id="season-products"></div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Season vs Total Spending</h3>
+        <div id="season-line"></div>
+      </div>
+      <div class="card">
+        <h3>Top Products by Season</h3>
+        <div class="chart-wrap hbar" id="season-top-products"></div>
+      </div>
+    </div>
+    <div class="caption">Taste what this season brings 🍓</div>
+  </section>
+
+  <section class="page" id="mood">
+    <div class="stat-card-row">
+      <div class="insight-card">
+        <div class="small">Highest spending mood</div>
+        <div class="big" id="mood-highest"></div>
+      </div>
+      <div class="insight-card">
+        <div class="small">Moods visible</div>
+        <div class="big" id="mood-count"></div>
+      </div>
+      <div class="insight-card">
+        <div class="small">Products linked to moods</div>
+        <div class="big" id="mood-products"></div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Mood Distribution</h3>
+        <div id="mood-pie"></div>
+      </div>
+      <div class="card">
+        <h3>Mood vs Products</h3>
+        <div class="chart-wrap hbar" id="mood-vs-products"></div>
+      </div>
+    </div>
+    <div class="caption">Your mood, your basket 🛒✨</div>
+  </section>
+
+  <section class="page" id="demand">
+    <div class="stat-card-row">
+      <div class="insight-card">
+        <div class="small">Most demanded product</div>
+        <div class="big" id="demand-product"></div>
+      </div>
+      <div class="insight-card">
+        <div class="small">Total quantity</div>
+        <div class="big" id="demand-qty"></div>
+      </div>
+      <div class="insight-card">
+        <div class="small">Total spending</div>
+        <div class="big" id="demand-spend"></div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Product, Quantity, and Total Spending</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Product</th><th>Quantity</th><th>Total Spending</th></tr></thead>
+            <tbody id="demand-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Top Selling Products</h3>
+        <div class="chart-wrap hbar" id="demand-top-products"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="insights">
+    <div class="stat-card-row">
+      <div class="insight-card">
+        <div class="small">Most Active Mood</div>
+        <div class="big" id="insight-mood"></div>
+      </div>
+      <div class="insight-card">
+        <div class="small">Peak Season</div>
+        <div class="big" id="insight-season"></div>
+      </div>
+      <div class="insight-card">
+        <div class="small">Highest Spending Combination</div>
+        <div class="big" id="insight-combo"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Mood × Season Heatmap (Total Spending)</h3>
+      <div id="insight-matrix"></div>
+    </div>
+    <div class="caption">Smart recommendations based on mood and seasonal behavior</div>
+    <div class="footer-note">Tip: use the slicers above to simulate how the recommendation engine can narrow baskets by season, mood, and category.</div>
+  </section>
+</div>
+
+<script>
+const rawData = [{"Product": "Rice", "Category": "Grocery", "Season": "All", "Mood": "Comfort", "Quantity": 2, "Old Price": 75, "New Price": 60, "Total Spending": 120}, {"Product": "Wheat", "Category": "Grocery", "Season": "All", "Mood": "Comfort", "Quantity": 1, "Old Price": 55, "New Price": 45, "Total Spending": 45}, {"Product": "Moong Dal", "Category": "Grocery", "Season": "All", "Mood": "Comfort", "Quantity": 1, "Old Price": 110, "New Price": 90, "Total Spending": 90}, {"Product": "Onion", "Category": "Veggies", "Season": "All", "Mood": "Stress", "Quantity": 2, "Old Price": 40, "New Price": 30, "Total Spending": 60}, {"Product": "Tomato", "Category": "Veggies", "Season": "All", "Mood": "Stress", "Quantity": 1, "Old Price": 32, "New Price": 25, "Total Spending": 25}, {"Product": "Carrot", "Category": "Veggies", "Season": "Winter", "Mood": "Healthy", "Quantity": 1, "Old Price": 50, "New Price": 40, "Total Spending": 40}, {"Product": "Banana", "Category": "Fruits", "Season": "All", "Mood": "Stress", "Quantity": 2, "Old Price": 50, "New Price": 40, "Total Spending": 80}, {"Product": "Apple", "Category": "Fruits", "Season": "Winter", "Mood": "Happy", "Quantity": 1, "Old Price": 140, "New Price": 120, "Total Spending": 120}, {"Product": "Mango", "Category": "Fruits", "Season": "Summer", "Mood": "Happy", "Quantity": 2, "Old Price": 110, "New Price": 90, "Total Spending": 180}, {"Product": "Watermelon", "Category": "Fruits", "Season": "Summer", "Mood": "Happy", "Quantity": 1, "Old Price": 65, "New Price": 50, "Total Spending": 50}, {"Product": "Ice Cream", "Category": "Snacks", "Season": "Summer", "Mood": "Happy", "Quantity": 2, "Old Price": 130, "New Price": 110, "Total Spending": 220}, {"Product": "Cold Coffee", "Category": "Drinks", "Season": "Summer", "Mood": "Happy", "Quantity": 1, "Old Price": 85, "New Price": 70, "Total Spending": 70}, {"Product": "Soup", "Category": "Snacks", "Season": "Winter", "Mood": "Comfort", "Quantity": 2, "Old Price": 90, "New Price": 75, "Total Spending": 150}, {"Product": "Coffee", "Category": "Drinks", "Season": "Winter", "Mood": "Comfort", "Quantity": 1, "Old Price": 165, "New Price": 140, "Total Spending": 140}, {"Product": "Hot Chocolate", "Category": "Drinks", "Season": "Winter", "Mood": "Comfort", "Quantity": 1, "Old Price": 175, "New Price": 150, "Total Spending": 150}, {"Product": "Tea", "Category": "Drinks", "Season": "Rainy", "Mood": "Comfort", "Quantity": 2, "Old Price": 75, "New Price": 60, "Total Spending": 120}, {"Product": "Bhujia", "Category": "Snacks", "Season": "Rainy", "Mood": "Comfort", "Quantity": 1, "Old Price": 45, "New Price": 35, "Total Spending": 35}, {"Product": "Maggi", "Category": "Snacks", "Season": "Rainy", "Mood": "Comfort", "Quantity": 2, "Old Price": 35, "New Price": 25, "Total Spending": 50}, {"Product": "Cookies", "Category": "Snacks", "Season": "All", "Mood": "Happy", "Quantity": 1, "Old Price": 55, "New Price": 45, "Total Spending": 45}, {"Product": "Chocolate Milk", "Category": "Drinks", "Season": "All", "Mood": "Happy", "Quantity": 1, "Old Price": 75, "New Price": 60, "Total Spending": 60}, {"Product": "Granola", "Category": "Healthy", "Season": "All", "Mood": "Comfort", "Quantity": 1, "Old Price": 210, "New Price": 180, "Total Spending": 180}, {"Product": "Peanut Butter", "Category": "Healthy", "Season": "All", "Mood": "Comfort", "Quantity": 1, "Old Price": 190, "New Price": 160, "Total Spending": 160}, {"Product": "Dry Fruit Mix", "Category": "Healthy", "Season": "Winter", "Mood": "Comfort", "Quantity": 1, "Old Price": 250, "New Price": 220, "Total Spending": 220}, {"Product": "Almonds", "Category": "Healthy", "Season": "Winter", "Mood": "Comfort", "Quantity": 1, "Old Price": 210, "New Price": 180, "Total Spending": 180}, {"Product": "Lemon Juice", "Category": "Drinks", "Season": "Summer", "Mood": "Refresh", "Quantity": 1, "Old Price": 50, "New Price": 40, "Total Spending": 40}, {"Product": "Coconut Water", "Category": "Drinks", "Season": "Summer", "Mood": "Refresh", "Quantity": 1, "Old Price": 60, "New Price": 50, "Total Spending": 50}, {"Product": "Pakoda Mix", "Category": "Snacks", "Season": "Rainy", "Mood": "Comfort", "Quantity": 1, "Old Price": 70, "New Price": 55, "Total Spending": 55}, {"Product": "Corn", "Category": "Snacks", "Season": "Rainy", "Mood": "Comfort", "Quantity": 1, "Old Price": 50, "New Price": 40, "Total Spending": 40}, {"Product": "Strawberry Yogurt", "Category": "Dairy", "Season": "All", "Mood": "Happy", "Quantity": 1, "Old Price": 85, "New Price": 70, "Total Spending": 70}, {"Product": "Cupcake", "Category": "Snacks", "Season": "All", "Mood": "Happy", "Quantity": 1, "Old Price": 95, "New Price": 80, "Total Spending": 80}];
+const palette = ["#2E7D32","#66BB6A","#A5D66F","#FBC02D","#D4E157","#8BC34A","#FFC107","#9CCC65","#C0CA33"];
+const seasonOrder = ["All","Summer","Rainy","Winter"];
+
+const filters = {
+  Season: new Set(),
+  Mood: new Set(),
+  Category: new Set()
+};
+
+function uniq(field) {
+  const arr = [...new Set(rawData.map(d => d[field]))];
+  if(field === "Season") {
+    return arr.sort((a,b) => seasonOrder.indexOf(a) - seasonOrder.indexOf(b));
+  }
+  return arr.sort((a,b) => String(a).localeCompare(String(b)));
+}
+
+function currency(v) {
+  return new Intl.NumberFormat('en-IN', {maximumFractionDigits:2}).format(v);
+}
+
+function filteredData() {
+  return rawData.filter(d => {
+    return ["Season","Mood","Category"].every(key => filters[key].size === 0 || filters[key].has(d[key]));
+  });
+}
+
+function groupSum(data, key, valueField) {
+  const map = new Map();
+  data.forEach(d => map.set(d[key], (map.get(d[key]) || 0) + Number(d[valueField] || 0)));
+  return [...map.entries()].map(([name,value]) => ({name, value}));
+}
+
+function groupDistinctProductCount(data, key) {
+  const map = new Map();
+  data.forEach(d => {
+    if(!map.has(d[key])) map.set(d[key], new Set());
+    map.get(d[key]).add(d.Product);
+  });
+  return [...map.entries()].map(([name,set]) => ({name, value:set.size}));
+}
+
+function groupProductAgg(data) {
+  const map = new Map();
+  data.forEach(d => {
+    if(!map.has(d.Product)) map.set(d.Product, {qty:0, spend:0});
+    const obj = map.get(d.Product);
+    obj.qty += Number(d.Quantity);
+    obj.spend += Number(d["Total Spending"]);
+  });
+  return [...map.entries()].map(([name,val]) => ({name, qty:val.qty, spend:val.spend}));
+}
+
+function topN(arr, n, valueField="value") {
+  return [...arr].sort((a,b) => b[valueField] - a[valueField] || String(a.name).localeCompare(String(b.name))).slice(0,n);
+}
+
+function maxItem(arr, valueField="value") {
+  if(!arr.length) return null;
+  return [...arr].sort((a,b) => b[valueField] - a[valueField] || String(a.name).localeCompare(String(b.name)))[0];
+}
+
+function renderFilters() {
+  const container = document.getElementById("filters");
+  container.innerHTML = "";
+  ["Season","Mood","Category"].forEach(field => {
+    const card = document.createElement("div");
+    card.className = "filter-card";
+    const title = document.createElement("h3");
+    title.textContent = field + " slicer";
+    card.appendChild(title);
+    const grid = document.createElement("div");
+    grid.className = "check-grid";
+    uniq(field).forEach(val => {
+      const label = document.createElement("label");
+      label.className = "check-chip";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = filters[field].has(val);
+      input.addEventListener("change", () => {
+        if(input.checked) filters[field].add(val); else filters[field].delete(val);
+        renderAll();
+      });
+      label.appendChild(input);
+      const span = document.createElement("span");
+      span.textContent = val;
+      label.appendChild(span);
+      grid.appendChild(label);
+    });
+    const clearBtn = document.createElement("button");
+    clearBtn.textContent = "Clear";
+    clearBtn.style.cssText = "margin-top:10px;border:none;background:#F0F6EB;color:#2E7D32;padding:8px 11px;border-radius:999px;cursor:pointer;font-weight:700;";
+    clearBtn.onclick = () => { filters[field].clear(); renderAll(); };
+    card.appendChild(grid);
+    card.appendChild(clearBtn);
+    container.appendChild(card);
+  });
+}
+
+function renderKpis(data) {
+  const totalSpending = data.reduce((s,d) => s + Number(d["Total Spending"]), 0);
+  const totalQty = data.reduce((s,d) => s + Number(d.Quantity), 0);
+  const productCount = new Set(data.map(d => d.Product)).size;
+  const avgPrice = data.length ? data.reduce((s,d) => s + Number(d["New Price"]), 0) / data.length : 0;
+  const kpis = [
+    ["Total Spending", currency(totalSpending), "Customer spend across filtered products"],
+    ["Total Quantity", currency(totalQty), "Units selected in current view"],
+    ["Product Count", currency(productCount), "Distinct grocery products"],
+    ["Average Price", currency(avgPrice), "Average of new price"]
+  ];
+  document.getElementById("overview-kpis").innerHTML = kpis.map(([label,value,sub]) => `
+    <div class="kpi">
+      <div class="label">${label}</div>
+      <div class="value">${value}</div>
+      <div class="sub">${sub}</div>
+    </div>`).join("");
+}
+
+function renderHorizontalBar(elId, items, formatter=(v)=>currency(v)) {
+  const el = document.getElementById(elId);
+  if(!items.length) {
+    el.innerHTML = '<div class="empty">No data for the current filter selection.</div>';
+    return;
+  }
+  const max = Math.max(...items.map(d => d.value));
+  el.innerHTML = items.map(d => `
+    <div class="row">
+      <div class="name" title="${d.name}">${d.name}</div>
+      <div class="track"><div class="bar" style="width:${max ? (d.value/max)*100 : 0}%"></div></div>
+      <div class="val">${formatter(d.value)}</div>
+    </div>`).join("");
+}
+
+function buildConicGradient(items) {
+  const total = items.reduce((s,d) => s + d.value, 0);
+  let start = 0;
+  const stops = items.map((d,i) => {
+    const pct = total ? (d.value / total) * 100 : 0;
+    const end = start + pct;
+    const segment = `${palette[i % palette.length]} ${start}% ${end}%`;
+    start = end;
+    return segment;
+  });
+  return `conic-gradient(${stops.join(", ")})`;
+}
+
+function renderDonut(elId, items, label) {
+  const el = document.getElementById(elId);
+  if(!items.length) {
+    el.innerHTML = '<div class="empty">No data for the current filter selection.</div>';
+    return;
+  }
+  const total = items.reduce((s,d) => s + d.value, 0);
+  const donut = `
+    <div class="donut-flex">
+      <div style="position:relative">
+        <div class="donut" style="background:${buildConicGradient(items)};">
+          <div class="donut-center"><span>${label}</span><b>${currency(total)}</b></div>
+        </div>
+      </div>
+      <div class="legend">
+        ${items.map((d,i) => `<div class="item"><span class="swatch" style="background:${palette[i % palette.length]}"></span>${d.name} <b>${currency(d.value)}</b></div>`).join("")}
+      </div>
+    </div>`;
+  el.innerHTML = donut;
+}
+
+function renderPieSVG(elId, items, centerTitle) {
+  const el = document.getElementById(elId);
+  if(!items.length) {
+    el.innerHTML = '<div class="empty">No data for the current filter selection.</div>';
+    return;
+  }
+  const total = items.reduce((s,d) => s + d.value, 0);
+  const cx=155, cy=155, r=110;
+  let startAngle = -Math.PI/2;
+  function polar(angle, radius) {
+    return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
+  }
+  const paths = items.map((d,i) => {
+    const angle = total ? (d.value / total) * Math.PI * 2 : 0;
+    const endAngle = startAngle + angle;
+    const p1 = polar(startAngle, r);
+    const p2 = polar(endAngle, r);
+    const large = angle > Math.PI ? 1 : 0;
+    const path = `M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${r} ${r} 0 ${large} 1 ${p2[0]} ${p2[1]} Z`;
+    startAngle = endAngle;
+    return `<path d="${path}" fill="${palette[i % palette.length]}"></path>`;
+  }).join("");
+  el.innerHTML = `
+    <div class="donut-flex">
+      <svg viewBox="0 0 310 310" class="pie-svg">
+        ${paths}
+        <circle cx="155" cy="155" r="46" fill="#fff"></circle>
+        <text x="155" y="146" text-anchor="middle" fill="#6D7F6D" font-size="12">${centerTitle}</text>
+        <text x="155" y="168" text-anchor="middle" fill="#2E7D32" font-size="20" font-weight="700">${currency(total)}</text>
+      </svg>
+      <div class="legend">
+        ${items.map((d,i) => `<div class="item"><span class="swatch" style="background:${palette[i % palette.length]}"></span>${d.name} <b>${currency(d.value)}</b></div>`).join("")}
+      </div>
+    </div>`;
+}
+
+function renderLineChart(elId, items) {
+  const el = document.getElementById(elId);
+  if(!items.length) {
+    el.innerHTML = '<div class="empty">No data for the current filter selection.</div>';
+    return;
+  }
+  items = items.sort((a,b) => seasonOrder.indexOf(a.name)-seasonOrder.indexOf(b.name));
+  const width = 620, height = 300, pad = 42;
+  const max = Math.max(...items.map(d => d.value), 1);
+  const innerW = width - pad * 2, innerH = height - pad * 2;
+  const points = items.map((d,i) => {
+    const x = pad + (items.length===1 ? innerW/2 : (i/(items.length-1))*innerW);
+    const y = height - pad - (d.value/max)*innerH;
+    return {...d,x,y};
+  });
+  const poly = points.map(p => `${p.x},${p.y}`).join(" ");
+  let yTicks = [0,0.25,0.5,0.75,1].map(f => Math.round(max*f));
+  yTicks = [...new Set(yTicks)];
+  el.innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" class="line-svg">
+      <rect x="0" y="0" width="${width}" height="${height}" fill="#fff"></rect>
+      ${yTicks.map(v => {
+        const y = height - pad - (v/max)*innerH;
+        return `<line x1="${pad}" y1="${y}" x2="${width-pad}" y2="${y}" stroke="#ECF2E7" />
+                <text x="${pad-8}" y="${y+4}" text-anchor="end" fill="#8A9785" font-size="11">${currency(v)}</text>`;
+      }).join("")}
+      <line x1="${pad}" y1="${height-pad}" x2="${width-pad}" y2="${height-pad}" stroke="#D6E5D0"/>
+      <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${height-pad}" stroke="#D6E5D0"/>
+      <polyline points="${poly}" fill="none" stroke="#66BB6A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"></polyline>
+      ${points.map((p,i) => `
+        <circle cx="${p.x}" cy="${p.y}" r="6" fill="${i%2===0 ? '#2E7D32' : '#FBC02D'}"></circle>
+        <text x="${p.x}" y="${height-16}" text-anchor="middle" fill="#1F3D1F" font-size="12">${p.name}</text>
+        <text x="${p.x}" y="${p.y-12}" text-anchor="middle" fill="#2E7D32" font-size="12" font-weight="700">${currency(p.value)}</text>
+      `).join("")}
+    </svg>`;
+}
+
+function renderTable(data) {
+  const tbody = document.getElementById("demand-table");
+  if(!data.length) {
+    tbody.innerHTML = '<tr><td colspan="3" class="empty">No data for the current filter selection.</td></tr>';
+    return;
+  }
+  const rows = groupProductAgg(data).sort((a,b) => b.qty-a.qty || b.spend-a.spend || a.name.localeCompare(b.name));
+  tbody.innerHTML = rows.map(r => `<tr><td>${r.name}</td><td>${r.qty}</td><td>${currency(r.spend)}</td></tr>`).join("");
+}
+
+function renderMatrix(data) {
+  const el = document.getElementById("insight-matrix");
+  const moods = uniq("Mood");
+  const seasons = uniq("Season");
+  if(!data.length) {
+    el.innerHTML = '<div class="empty">No data for the current filter selection.</div>';
+    return;
+  }
+  const sums = new Map();
+  data.forEach(d => {
+    const key = `${d.Mood}|||${d.Season}`;
+    sums.set(key, (sums.get(key) || 0) + Number(d["Total Spending"]));
+  });
+  const values = [...sums.values()];
+  const max = Math.max(...values, 1);
+  const min = Math.min(...values, 0);
+  function heatColor(v) {
+    const t = max === min ? 0.5 : (v - min) / (max - min);
+    const r1=246,g1=250,b1=240;
+    const r2=251,g2=192,b2=45;
+    const r3=102,g3=187,b3=106;
+    let r,g,b;
+    if(t < 0.5) {
+      const u = t / 0.5;
+      r = Math.round(r1 + (r2-r1)*u);
+      g = Math.round(g1 + (g2-g1)*u);
+      b = Math.round(b1 + (b2-b1)*u);
+    } else {
+      const u = (t-0.5) / 0.5;
+      r = Math.round(r2 + (r3-r2)*u);
+      g = Math.round(g2 + (g3-g2)*u);
+      b = Math.round(b2 + (b3-b2)*u);
+    }
+    return `rgb(${r},${g},${b})`;
+  }
+  let html = `<div class="matrix">`;
+  html += `<div class="cell head">Mood / Season</div>`;
+  seasons.forEach(s => html += `<div class="cell head">${s}</div>`);
+  moods.forEach(m => {
+    html += `<div class="cell rowhead">${m}</div>`;
+    seasons.forEach(s => {
+      const v = sums.get(`${m}|||${s}`) || 0;
+      html += `<div class="cell" style="background:${heatColor(v)}; color:${v>max*0.6 ? '#fff' : '#1F3D1F'}; font-weight:${v ? 700 : 400}">${currency(v)}</div>`;
+    });
+  });
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+function renderAll() {
+  renderFilters();
+  const data = filteredData();
+  renderKpis(data);
+
+  const productSpend = topN(groupProductAgg(data).map(d => ({name:d.name, value:d.spend})), 10);
+  renderHorizontalBar("overview-product-spend", productSpend, currency);
+  renderDonut("overview-category-donut", groupSum(data, "Category", "Total Spending"), "Spend");
+
+  const seasonSpend = groupSum(data, "Season", "Total Spending").sort((a,b) => seasonOrder.indexOf(a.name)-seasonOrder.indexOf(b.name));
+  renderLineChart("season-line", seasonSpend);
+  let seasonFiltered = data;
+  if(filters.Season.size === 1) {
+    const selected = [...filters.Season][0];
+    seasonFiltered = data.filter(d => d.Season === selected);
+  } else {
+    const bestSeason = maxItem(seasonSpend);
+    if(bestSeason) seasonFiltered = data.filter(d => d.Season === bestSeason.name);
+  }
+  renderHorizontalBar("season-top-products", topN(groupProductAgg(seasonFiltered).map(d => ({name:d.name, value:d.spend})), 8), currency);
+  const activeSeason = maxItem(seasonSpend);
+  document.getElementById("season-active").textContent = activeSeason ? activeSeason.name : "—";
+  document.getElementById("season-total").textContent = currency(data.reduce((s,d)=>s+Number(d["Total Spending"]),0));
+  document.getElementById("season-products").textContent = new Set(data.map(d=>d.Product)).size || 0;
+
+  const moodSpend = groupSum(data, "Mood", "Total Spending");
+  renderPieSVG("mood-pie", moodSpend, "Mood spend");
+  renderHorizontalBar("mood-vs-products", topN(groupDistinctProductCount(data, "Mood"), 10), (v)=>String(v));
+  const highestMood = maxItem(moodSpend);
+  document.getElementById("mood-highest").textContent = highestMood ? highestMood.name : "—";
+  document.getElementById("mood-count").textContent = uniq("Mood").filter(m => data.some(d=>d.Mood===m)).length;
+  document.getElementById("mood-products").textContent = new Set(data.map(d=>d.Product)).size || 0;
+
+  renderTable(data);
+  const demandAgg = groupProductAgg(data);
+  renderHorizontalBar("demand-top-products", topN(demandAgg.map(d => ({name:d.name, value:d.qty})), 10), (v)=>String(v));
+  const demanded = maxItem(demandAgg.map(d => ({name:d.name, value:d.qty})));
+  document.getElementById("demand-product").textContent = demanded ? demanded.name : "—";
+  document.getElementById("demand-qty").textContent = currency(data.reduce((s,d)=>s+Number(d.Quantity),0));
+  document.getElementById("demand-spend").textContent = currency(data.reduce((s,d)=>s+Number(d["Total Spending"]),0));
+
+  renderMatrix(data);
+  const activeMood = maxItem(groupSum(data, "Mood", "Quantity"));
+  const peakSeason = maxItem(seasonSpend);
+  const comboMap = new Map();
+  data.forEach(d => {
+    const key = `${d.Mood} × ${d.Season}`;
+    comboMap.set(key, (comboMap.get(key) || 0) + Number(d["Total Spending"]));
+  });
+  const combos = [...comboMap.entries()].map(([name,value]) => ({name, value}));
+  const bestCombo = maxItem(combos);
+  document.getElementById("insight-mood").textContent = activeMood ? activeMood.name : "—";
+  document.getElementById("insight-season").textContent = peakSeason ? peakSeason.name : "—";
+  document.getElementById("insight-combo").textContent = bestCombo ? bestCombo.name : "—";
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.page).classList.add("active");
+  });
+});
+
+renderAll();
+</script>
+</body>
+</html>

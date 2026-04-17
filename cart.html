@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart - Speak Basket</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(-45deg, #f9ffb3, #a8ff78, #78ffd6, #d4fc79);
+        }
+
+        .section {
+            background: rgba(255,255,255,0.92);
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 18px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+
+        .title {
+            font-size: 32px;
+            color: #1b5e20;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .item-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1f2b24;
+        }
+
+        .small {
+            color: #5d6772;
+            margin-top: 4px;
+        }
+
+        .price {
+            font-weight: bold;
+            color: #1d8a39;
+        }
+
+        .qty-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .qty-btn, .main-btn {
+            background: #E3EF26;
+            color: black;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 0 10px #E3EF26;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            padding: 0;
+            font-size: 18px;
+        }
+
+        .summary {
+            margin-top: 20px;
+            font-size: 18px;
+        }
+
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .empty {
+            color: #5d6772;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="section">
+    <div class="title">
+        <i class="fas fa-shopping-cart"></i>
+        <span>Cart</span>
+    </div>
+
+    {% if cart %}
+        {% for item in cart %}
+        <div class="cart-item">
+            <div>
+                <div class="item-name">{{ item.name }}</div>
+                <div class="small">{{ item.qty }}</div>
+                <div class="small">Price: ₹{{ item.price }}</div>
+                <div class="small">Subtotal: ₹{{ item.price * item.quantity }}</div>
+            </div>
+
+            <div>
+                <div class="price">Quantity: {{ item.quantity }}</div>
+                <div class="qty-row">
+                    <a href="/decrease/{{ item.name }}" class="qty-btn">-</a>
+                    <a href="/increase/{{ item.name }}" class="qty-btn">+</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="summary">
+            <p><b>Total Quantity:</b> {{ total_quantity }}</p>
+            <p><b>Total Price:</b> ₹{{ total_price }}</p>
+        </div>
+
+        <div class="actions">
+            <a href="/" class="main-btn">Back to Home</a>
+            <a href="/billing" class="main-btn">Proceed to Payment</a>
+        </div>
+    {% else %}
+        <p class="empty">No items in cart yet.</p>
+        <div class="actions">
+            <a href="/" class="main-btn">Back to Home</a>
+        </div>
+    {% endif %}
+</div>
+
+</body>
+</html>
